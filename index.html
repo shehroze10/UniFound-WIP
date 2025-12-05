@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>UniFound Demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #f5f7fb, #e2e8f0);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 420px;
+      background: #ffffff;
+      padding: 24px 28px 32px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 4px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #1f2933;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 18px;
+    }
+
+    .box {
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      padding: 14px 16px 16px;
+      border-radius: 12px;
+      margin-top: 14px;
+    }
+
+    .box h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #4b5563;
+      margin-top: 6px;
+      margin-bottom: 2px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s;
+      background: #ffffff;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.4);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.25);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .link-button {
+      background: transparent;
+      box-shadow: none;
+      color: #2563eb;
+      padding: 0;
+      text-align: left;
+      flex: 0;
+      font-weight: 500;
+    }
+
+    .link-button:hover {
+      box-shadow: none;
+      transform: none;
+      text-decoration: underline;
+    }
+
+    .error-text {
+      font-size: 12px;
+      color: #dc2626;
+      margin-top: 4px;
+    }
+
+    .reports-list p {
+      margin: 4px 0;
+      font-size: 13px;
+      color: #111827;
+    }
+
+    .reports-list strong {
+      color: #111827;
+    }
+
+    .reports-empty {
+      font-size: 12px;
+      color: #9ca3af;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>UniFound – WIP Demo</h2>
+  <div class="subtitle">Prototype: Firebase Authentication + Firestore Reports</div>
+
+  <!-- Login/Register -->
+  <div class="box">
+    <h3>Login / Register</h3>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="e.g. student@university.ac.uk">
+
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="Minimum 6 characters">
+
+    <div id="loginError" class="error-text" style="display:none;"></div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="registerUser()">Register</button>
+      <button class="btn-secondary" onclick="loginUser()">Login</button>
+    </div>
+
+    <button id="forgotBlock" class="link-button" style="display:none;" onclick="forgotPassword()">
+      Forgot your password?
+    </button>
+  </div>
+
+  <!-- Add Lost/Found Report -->
+  <div class="box">
+    <h3>Add Lost / Found Report</h3>
+
+    <label for="title">Item title</label>
+    <input id="title" type="text" placeholder="e.g. Lost wallet">
+
+    <label for="description">Item description</label>
+    <textarea id="description" placeholder="Short details that help identify the item"></textarea>
+
+    <label for="location">Location</label>
+    <input id="location" type="text" placeholder="e.g. Library, second floor">
+
+    <button class="btn-primary" style="margin-top: 10px;" onclick="addReport()">Submit Report</button>
+  </div>
+
+  <!-- Show Reports -->
+  <div class="box">
+    <h3>Reports (from Firestore)</h3>
+    <div id="reportList" class="reports-list">
+      <div class="reports-empty">No reports yet – add one above to see it here.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+  import { 
+    getAuth, 
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+  import { 
+    getFirestore, 
+    collection, 
+    addDoc, 
+    getDocs 
+  } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+  // Your Firebase config (your exact values)
+  const firebaseConfig = {
+    apiKey: "AIzaSyAQ-Dt2ezaZDcmKxnNnNFwaJaCVveCamqQ",
+    authDomain: "unifound-70b44.firebaseapp.com",
+    projectId: "unifound-70b44",
+    storageBucket: "unifound-70b44.firebasestorage.app",
+    messagingSenderId: "1002140367686",
+    appId: "1:1002140367686:web:b15ffc376f39df9e2b0347",
+    measurementId: "G-XF9W557Z1C"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  function showLoginError(message, showForgot) {
+    const errorDiv = document.getElementById("loginError");
+    const forgotBlock = document.getElementById("forgotBlock");
+    errorDiv.textContent = message;
+    errorDiv.style.display = "block";
+    forgotBlock.style.display = showForgot ? "inline-block" : "none";
+  }
+
+  function clearLoginError() {
+    const errorDiv = document.getElementById("loginError");
+    errorDiv.style.display = "none";
+    errorDiv.textContent = "";
+    document.getElementById("forgotBlock").style.display = "none";
+  }
+
+  // Expose functions to HTML (window.*)
+
+  window.registerUser = async function () {
+    const email = document.getElementById("email").value;
+    const pass = document.getElementById("password").value;
+    clearLoginError();
+
+    try {
+      await createUserWithEmailAndPassword(auth, email, pass);
+      alert("User registered!");
+    } catch (err) {
+      console.error(err);
+      alert("Error registering user: " + err.message);
+    }
+  };
+
+  window.loginUser = async function () {
+    const email = document.getElementById("email").value;
+    const pass = document.getElementById("password").value;
+    clearLoginError();
+
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      alert("Login successful!");
+    } catch (err) {
+      console.error(err);
+
+      // If wrong password or user not found → show specific message & forgot link
+      if (err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+        showLoginError("Email or password is incorrect.", true);
+      } else {
+        showLoginError("Error logging in: " + err.message, false);
+      }
+    }
+  };
+
+  window.forgotPassword = async function () {
+    const email = document.getElementById("email").value;
+
+    if (!email) {
+      alert("Please enter your email first, then click 'Forgot your password?'.");
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      alert("Password reset email sent. Please check your inbox.");
+    } catch (err) {
+      console.error(err);
+      alert("Error sending password reset email: " + err.message);
+    }
+  };
+
+  window.addReport = async function () {
+    const title = document.getElementById("title").value;
+    const desc = document.getElementById("description").value;
+    const loc = document.getElementById("location").value;
+
+    if (!title || !desc || !loc) {
+      alert("Please fill in all fields before submitting.");
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "reports"), {
+        Title: title,
+        Description: desc,
+        Location: loc,
+        createdAt: new Date()
+      });
+      alert("Report added!");
+      document.getElementById("title").value = "";
+      document.getElementById("description").value = "";
+      document.getElementById("location").value = "";
+      loadReports();
+    } catch (err) {
+      console.error(err);
+      alert("Error adding report: " + err.message);
+    }
+  };
+
+  async function loadReports() {
+    const querySnapshot = await getDocs(collection(db, "reports"));
+    let output = "";
+    querySnapshot.forEach((doc) => {
+      const data = doc.data();
+      output += `<p><strong>${data.Title}</strong> – ${data.Description} <span style="color:#6b7280;">(${data.Location})</span></p>`;
+    });
+
+    const container = document.getElementById("reportList");
+    if (output === "") {
+      container.innerHTML = '<div class="reports-empty">No reports yet – add one above to see it here.</div>';
+    } else {
+      container.innerHTML = output;
+    }
+  }
+
+  // Load reports on page load
+  loadReports();
+</script>
+
+</body>
+</html>
